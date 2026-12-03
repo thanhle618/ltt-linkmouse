@@ -11,28 +11,27 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Lấy mã nguồn
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Cài JDK 17
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Cài Gradle 8.7
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
-      - name: Chấp nhận giấy phép Android SDK
+      - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - name: Build APK
+      - name: Grant execute permission for gradlew
         working-directory: LTT_LinkMouse_Android
-        run: gradle :app:assembleDebug --stacktrace
+        run: chmod +x gradlew
 
-      - name: Tải APK lên
+      - name: Build Debug APK
+        working-directory: LTT_LinkMouse_Android
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: LTT_LinkMouse_Android_apk
