@@ -1,42 +1,63 @@
+
 name: Build Android APK
 
 on:
   push:
+    branches:
+      - main
     paths:
       - 'LTT_LinkMouse_Android/**'
       - '.github/workflows/android.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Build APK
     runs-on: ubuntu-latest
+
     steps:
-      - name: Lấy mã nguồn
+      - name: Cau hinh Git
+        run: |
+          git --version
+          git config --global init.defaultObjectFormat sha256
+
+      - name: Lay ma nguon
         uses: actions/checkout@v4
         with:
           ref: main
+          persist-credentials: false
 
-      - name: Cài JDK 17
+      - name: Cai JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Cài Gradle 8.7
+      - name: Cai Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Chấp nhận giấy phép Android SDK
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Cai dat Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
 
       - name: Build APK
         working-directory: LTT_LinkMouse_Android
-        run: gradle :app:assembleDebug --stacktrace
+        run: |
+          gradle :app:assembleDebug --stacktrace
 
-      - name: Tải APK lên
+      - name: Tai APK len
         uses: actions/upload-artifact@v4
         with:
           name: LTT_LinkMouse_Android_apk
           path: LTT_LinkMouse_Android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          retention-days: 30
