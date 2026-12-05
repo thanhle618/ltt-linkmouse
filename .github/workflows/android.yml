@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - 'LTT_LinkMouse_Android/**'
+      - 'LTT_LinkMouse_Android_V4_3_0/**'
       - '.github/workflows/android.yml'
   workflow_dispatch:
 
@@ -50,14 +50,14 @@ jobs:
             "build-tools;34.0.0"
 
       - name: Build APK
-        working-directory: LTT_LinkMouse_Android
+        working-directory: LTT_LinkMouse_Android_V4_3_0
         run: |
           gradle :app:assembleDebug --stacktrace
 
       - name: Tai APK len
         uses: actions/upload-artifact@v4
         with:
-          name: LTT_LinkMouse_Android_apk
-          path: LTT_LinkMouse_Android/app/build/outputs/apk/debug/*.apk
+          name: LTT_LinkMouse_Android_V4_3_0_apk
+          path: LTT_LinkMouse_Android_V4_3_0/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
