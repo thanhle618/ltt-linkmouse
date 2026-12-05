@@ -1,0 +1,107 @@
+package vn.ltt.linkmouse;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+/** Màn hình chính: chọn chế độ Bị điều khiển hoặc Chuột cảm ứng. */
+public class MainActivity extends Activity {
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private TextView controlledStatus;
+    private final Runnable tick = new Runnable() {
+        @Override public void run() { refresh(); ui.postDelayed(this, 1000); }
+    };
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Ui.BG);
+        scroll.setFillViewport(true);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(Ui.dp(this, 20), Ui.dp(this, 30), Ui.dp(this, 20), Ui.dp(this, 20));
+        scroll.addView(root, new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.MATCH_PARENT));
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.logo);
+        logo.setAdjustViewBounds(true);
+        LinearLayout.LayoutParams lpLogo = new LinearLayout.LayoutParams(Ui.dp(this, 112), Ui.dp(this, 112));
+        lpLogo.gravity = Gravity.CENTER_HORIZONTAL;
+        root.addView(logo, lpLogo);
+
+        TextView title = Ui.text(this, "LTT LINK MOUSE", 26, Ui.CYAN, true);
+        title.setGravity(Gravity.CENTER);
+        title.setLetterSpacing(0.08f);
+        title.setPadding(0, Ui.dp(this, 8), 0, 0);
+        root.addView(title);
+        TextView sub = Ui.text(this, "Một chuột • Nhiều máy tính", 13, Ui.MUTED, false);
+        sub.setGravity(Gravity.CENTER);
+        root.addView(sub);
+
+        LinearLayout controlled = Ui.card(this, Color.rgb(27, 78, 130), Color.rgb(17, 48, 84));
+        controlled.addView(Ui.text(this, "BỊ ĐIỀU KHIỂN", 18, Color.WHITE, true));
+        TextView d1 = Ui.text(this, "Máy tính dùng chuột và bàn phím để điều khiển điện thoại này qua Wi-Fi cùng mạng.", 13, Color.rgb(190, 210, 232), false);
+        d1.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 6));
+        controlled.addView(d1);
+        controlledStatus = Ui.text(this, "", 12, Ui.CYAN, true);
+        controlled.addView(controlledStatus);
+        controlled.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { startActivity(new Intent(MainActivity.this, ControlledActivity.class)); } });
+        root.addView(controlled);
+
+        LinearLayout pad = Ui.card(this, Color.rgb(20, 110, 96), Color.rgb(12, 66, 70));
+        pad.addView(Ui.text(this, "CHUỘT CẢM ỨNG", 18, Color.WHITE, true));
+        TextView d2 = Ui.text(this, "Biến điện thoại thành bàn di chuột như laptop để điều khiển máy tính. Nền đen, độ sáng thấp nhất để tiết kiệm pin.", 13, Color.rgb(190, 232, 222), false);
+        d2.setPadding(0, Ui.dp(this, 4), 0, 0);
+        pad.addView(d2);
+        pad.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { startActivity(new Intent(MainActivity.this, TouchpadActivity.class)); } });
+        root.addView(pad);
+
+        View filler = new View(this);
+        root.addView(filler, new LinearLayout.LayoutParams(1, 0, 1f));
+
+        View line = new View(this);
+        line.setBackgroundColor(Ui.LINE);
+        LinearLayout.LayoutParams lpLine = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1);
+        lpLine.topMargin = Ui.dp(this, 26);
+        root.addView(line, lpLine);
+        TextView by = Ui.text(this, "Thiết kế và phát triển bởi", 11, Ui.MUTED, false);
+        by.setGravity(Gravity.CENTER);
+        by.setPadding(0, Ui.dp(this, 14), 0, 0);
+        root.addView(by);
+        TextView author = Ui.text(this, "Lê Tiến Thành", 17, Color.WHITE, true);
+        author.setGravity(Gravity.CENTER);
+        root.addView(author);
+        TextView phone = Ui.text(this, "0345.618.571", 13, Ui.CYAN, false);
+        phone.setGravity(Gravity.CENTER);
+        root.addView(phone);
+        TextView ver = Ui.text(this, "Phiên bản " + versionName(), 11, Color.rgb(90, 110, 135), false);
+        ver.setGravity(Gravity.CENTER);
+        ver.setPadding(0, Ui.dp(this, 6), 0, 0);
+        root.addView(ver);
+        setContentView(scroll);
+    }
+
+    private String versionName() {
+        try { PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0); return pi.versionName; }
+        catch (Exception e) { return ""; }
+    }
+
+    @Override protected void onResume() { super.onResume(); ui.post(tick); }
+
+    @Override protected void onPause() { super.onPause(); ui.removeCallbacks(tick); }
+
+    private void refresh() {
+        String m = LinkService.connectedMachine;
+        controlledStatus.setText(m != null ? "⇄ Đang được điều khiển bởi " + m : LinkService.running ? "● Đang chờ máy tính kết nối" : "○ Đang tắt");
+    }
+}
